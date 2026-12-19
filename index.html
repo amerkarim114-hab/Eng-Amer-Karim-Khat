@@ -66,7 +66,7 @@ var W=900,H=560;cv.width=W;cv.height=H;
 var PAPER={x:W*0.20,y:H*0.09,w:W*0.60,h:H*0.60};
 var LINE_H=30, MARGIN=26;
 var lineY0=PAPER.y+52;
-var segs=[], done=[], curLine=0, curChars=0, lampOn=true, drawing=false, lastPt=null, lastT=0, lastSound=0;
+var segs=[], done=[], curLine=0, curChars=0, lampOn=true, drawing=false, lastPt=null, lastT=0, lastSound=0, wrapped=false;
 var AC=null;
 
 function lineTop(i){ return lineY0+i*LINE_H; }
@@ -204,14 +204,18 @@ cv.addEventListener("pointermove",function(e){
   curChars++;
   scratch();
   lastPt=p;lastT=now;
-  if(p[0]>PAPER.x+PAPER.w-MARGIN){
+  var rightEdge=PAPER.x+PAPER.w-MARGIN;
+  if(p[0]>rightEdge && !wrapped){
+    wrapped=true;
     commitLine();
     lastPt=[PAPER.x+MARGIN,lineTop(curLine)+10];
+  } else if(p[0]<rightEdge-24){
+    wrapped=false;
   }
   render();
 });
-cv.addEventListener("pointerup",function(){ drawing=false;lastPt=null;render(); });
-cv.addEventListener("pointercancel",function(){ drawing=false;lastPt=null;render(); });
+cv.addEventListener("pointerup",function(){ drawing=false;lastPt=null;wrapped=false;render(); });
+cv.addEventListener("pointercancel",function(){ drawing=false;lastPt=null;wrapped=false;render(); });
 window.addEventListener("keydown",function(e){ if(e.key==="Escape"){ lampOn=!lampOn; render(); } });
 document.getElementById("btnNew").addEventListener("click",function(){
   segs=[];done=[];curLine=0;curChars=0;render();
